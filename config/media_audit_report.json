@@ -1,0 +1,107 @@
+{
+  "palette_top8": [
+    {
+      "hex": "#F8EADE",
+      "share_pct": "42.8"
+    },
+    {
+      "hex": "#F3E0CF",
+      "share_pct": "24.5"
+    },
+    {
+      "hex": "#D1B89B",
+      "share_pct": "7.2"
+    },
+    {
+      "hex": "#B7A182",
+      "share_pct": "7.1"
+    },
+    {
+      "hex": "#E8CFB7",
+      "share_pct": "7.1"
+    },
+    {
+      "hex": "#9F8664",
+      "share_pct": "4.6"
+    },
+    {
+      "hex": "#7A6745",
+      "share_pct": "3.7"
+    },
+    {
+      "hex": "#4A4425",
+      "share_pct": "2.9"
+    }
+  ],
+  "photos_analyzed": [
+    {
+      "file": "photo-20261231-005625-13yppc.jpg",
+      "dimensions": [
+        1024,
+        316
+      ],
+      "sharpness_laplacian": 946.0,
+      "faces_detected": 1
+    },
+    {
+      "file": "photo-20261231-005625-3s5w1j.jpg",
+      "dimensions": [
+        682,
+        1024
+      ],
+      "sharpness_laplacian": 578.6,
+      "faces_detected": 0
+    },
+    {
+      "file": "photo-20261231-005625-gclosg.jpg",
+      "dimensions": [
+        768,
+        1024
+      ],
+      "sharpness_laplacian": 676.5,
+      "faces_detected": 0
+    },
+    {
+      "file": "photo-20261231-005625-nlzvjy.jpg",
+      "dimensions": [
+        768,
+        1024
+      ],
+      "sharpness_laplacian": 713.4,
+      "faces_detected": 2
+    },
+    {
+      "file": "photo-20261231-005625-o74y2a.jpg",
+      "dimensions": [
+        768,
+        1024
+      ],
+      "sharpness_laplacian": 620.7,
+      "faces_detected": 0
+    },
+    {
+      "file": "photo-20261231-005625-ttjcco.jpg",
+      "dimensions": [
+        768,
+        1024
+      ],
+      "sharpness_laplacian": 861.7,
+      "faces_detected": 6
+    },
+    {
+      "file": "photo-20261231-005932-dxrju9.jpg",
+      "dimensions": [
+        819,
+        1024
+      ],
+      "sharpness_laplacian": 876.2,
+      "faces_detected": 5
+    }
+  ],
+  "ocr_preview": "--- Deepak_WEDS_Khushi_Wedding_Invitation_compressed-a8z5wc.pdf p1 ---\nDEEPAK\nWEDS\nKHUSHI\n1 0 J A N U A R Y 2 0 2 7\nS U N D A Y\nTHIS IS THE DAY THE LORD HAS MADE;\nLET US REJOICE AND BE GLAD IN IT.‘\nWith the Blessings of God and Our Elders\n\n--- Deepak_WEDS_Khushi_Wedding_Invitation_compressed-a8z5wc.pdf p2 ---\nMangalam Palace\nNear Hyatt Regency\nMuhana Mandi Road\nMansarovar, Jaipur. \nWEDDING PROGRAMS\n1 0 J A N U A R Y 2 0 2 7 | S U N D A Y\nHALDI\n12:00 PM\nMEHNDI\n12:00 PM\nBARAAT\n6:00 PM\nDINNER\n8:00 PM\nHALDI & MEHNDI THEME: LAVENDER OR LIGHT PURPLE 💜\n\n--- Deepak_WEDS_Khushi_Wedding_Invitation_compressed-a8z5wc.pdf p3 ---\nDeepak Motwani\nShobhraj Motwani\nSmt. Asha Motwani\nWEDS\nKhushi Daswani\nJyoti Gulab Daswani\nW/o Late Dilip Gulab Daswani\nJaipur\nDaughter of:\nSmt. Devi Bai\nW/o Late Shri Ramchandra Motwani\nGrandson of:\nSon of:\n\n--- Deepak_WEDS_Khushi_Wedding_Invitation_compressed-a8z5wc.pdf p4 ---\nSPECIAL INVITATION\nSushila Pamnani\nIshwari – Mahesh\nJana – Shyam\nMurli – Mona\nDeepa – Sumit\nWELCOME BY\nVijay (Vicky)\nKhushi – Prem\nRiya – Ansh\nBhagwan – Savitri\nDeendayal\nDeva – Nandini\nSonu - Neetu\nMohini\nBabli – Farasram\nAjju\nBEST WISHES FROM\nShankar (Babu), Devanand, Murli, Lucky, Vijay, Prem\nALL MOTWANI FAMILY\nWITH BEST COMPLIMENTS\nSHOBHRAJ MOTWANI\n115/66, Agarwal Farm\nThadi Market, Mansarovar, Jaipur\nMobile: 8003505480\nMobile: 9664321978\nNANIHAL\n\n[OCR skipped for card_page_1.png: tesseract is not installed or it's not in your PATH. See README file for more information.]\n\n[OCR skipped for card_page_2.png: tesseract is not installed or it's not in your PATH. See README file for more in",
+  "hashtags_verified": {
+    "primary": "#DeepakKiKhushi",
+    "secondary": "#DKForever2027",
+    "rejected_legacy": "#Milan2027"
+  }
+}

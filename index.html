@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#374225" />
+  <meta name="description" content="Deepak Motwani weds Khushi Daswani — 10 January 2027, Manglam Palace & Guest House, Mansarovar, Jaipur. Interactive 3D Royal Sindhi Wedding Story #DeepakKiKhushi" />
+  <meta property="og:title" content="Deepak Weds Khushi • 10 Jan 2027 | #DeepakKiKhushi" />
+  <meta property="og:description" content="Scan-to-story 3D wedding invitation, schedule, custom route map & selfie booth for Deepak Motwani & Khushi Daswani." />
+  <meta property="og:image" content="assets/images/dk_royal_portrait.jpg" />
+  <title>Deepak Weds Khushi • 10 Jan 2027 | #DeepakKiKhushi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous" />
+
+  <style>
+    :root {
+      /* Exact HEX palette extracted from Page 1 of Deepak & Khushi's Wedding Card */
+      --parchment: #F8EADE;
+      --parchment-warm: #F3E0CF;
+      --sand-tint: #E8CFB7;
+      --ivory: #FDFBF7;
+      --sage: #9DA68A;
+      --sage-soft: #B8AC8B;
+      --sage-mist: rgba(157, 166, 138, 0.24);
+      --forest: #374225;
+      --forest-deep: #242C18;
+      --olive-dark: #4A4425;
+      --gold: #C5A059;
+      --gold-bright: #E5C882;
+      --gold-deep: #9A7734;
+      --blush: #D2977E;
+      --rose: #B86E6B;
+      --lavender: #9F84CE;
+      --lavender-soft: #ECE4F9;
+      --ink-muted: #5C5540;
+      --shadow-royal: 0 18px 46px rgba(36, 44, 24, 0.18);
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-script: 'Great Vibes', cursive;
+      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+      --font-hindi: 'Noto Serif Devanagari', Georgia, serif;
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--parchment);
+      color: var(--forest);
+      font-family: var(--font-body);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* Visually hidden accessibility utility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Persistent WebGL 3D stage & 2D Tap-to-Shower Petal Canvas */
+    #three-stage, #petal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #three-stage { z-index: 2; opacity: 0.92; }
+    #petal-canvas { z-index: 60; }
+
+    /* Top Story HUD */
+    .story-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 70;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(248, 234, 222, 0.86) 0%, rgba(248, 234, 222, 0) 100%);
+    }
+
+    .progress-rail {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .progress-seg {
+      height: 3.5px;
+      border-radius: 99px;
+      background: rgba(55, 66, 37, 0.18);
+      overflow: hidden;
+      cursor: pointer;
+      pointer-events: auto;
+      border: 0;
+      padding: 0;
+      position: relative;
+    }
+
+    .progress-seg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--forest));
+      transform-origin: left center;
+      transform: scaleX(var(--fill, 0));
+      transition: transform 0.25s linear;
+    }
+
+    .hud-controls {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(253, 251, 247, 0.82);
+      border: 1px solid rgba(197, 160, 89, 0.48);
+      backdrop-filter: blur(10px);
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--forest);
+      box-shadow: 0 4px 14px rgba(55, 66, 37, 0.08);
+    }
+
+    .brand-pill span.tag {
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--gold-deep);
+      letter-spacing: 0.02em;
+    }
+
+    .hud-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(197, 160, 89, 0.6);
+      background: rgba(253, 251, 247, 0.9);
+      color: var(--forest);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(36, 44, 24, 0.14);
+      transition: transform 0.2s var(--ease-silk), background-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:hover { background: var(--ivory); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 2.5px solid var(--forest);
+      outline-offset: 2px;
+    }
+
+    /* Spinning Royal Vinyl Icon when playing */
+    .vinyl-btn {
+      background: radial-gradient(circle at center, var(--gold-bright) 0 18%, var(--gold-deep) 19% 25%, #242C18 26% 100%);
+      color: var(--ivory);
+      border: 1.5px solid var(--gold);
+      position: relative;
+    }
+    .vinyl-btn svg { width: 17px; height: 17px; z-index: 2; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
+    @media (prefers-reduced-motion: no-preference) {
+      .vinyl-btn.playing {
+        animation: vinylSpin 4.6s linear infinite;
+      }
+      @keyframes vinylSpin { to { transform: rotate(360deg); } }
+    }
+
+    .audio-toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      right: 14px;
+      z-index: 75;
+      background: rgba(36, 44, 24, 0.92);
+      color: var(--gold-bright);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s var(--ease-silk);
+    }
+    .audio-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Main Vertical Reels/Story Track */
+    main.story-track {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      scrollbar-width: none;
+    }
+    main.story-track::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      main.story-track { scroll-behavior: smooth; }
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(62px + var(--safe-top)) 16px calc(68px + var(--safe-bottom));
+      overflow: hidden;
+      background: var(--parchment);
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: -4%;
+      background-size: cover;
+      background-position: center;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scene-inner {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    /* Gold-foil shimmer text */
+    .gold-foil {
+      background: linear-gradient(120deg, #9A7734 0%, #E8CF8E 32%, #B88F42 52%, #F5E1A9 72%, #8C6A29 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .gold-foil { animation: foilShimmer 5.5s linear infinite; }
+      @keyframes foilShimmer { to { background-position: 220% center; } }
+    }
+
+    /* Scene entry animation */
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .scene .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.75s var(--ease-silk), transform 0.75s var(--ease-silk);
+      }
+      .scene.active .reveal { opacity: 1; transform: translateY(0); }
+      .scene.active .reveal.d1 { transition-delay: 0.08s; }
+      .scene.active .reveal.d2 { transition-delay: 0.18s; }
+      .scene.active .reveal.d3 { transition-delay: 0.28s; }
+      .scene.active .reveal.d4 { transition-delay: 0.38s; }
+    }
+
+    /* Primary & Secondary Luxury Buttons */
+    .btn-royal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 24px;
+      min-height: 46px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-deep) 100%);
+      color: var(--parchment);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(36, 44, 24, 0.26), inset 0 1px 0 rgba(229, 200, 130, 0.45);
+      transition: transform 0.22s var(--ease-silk), box-shadow 0.22s ease;
+      touch-action: manipulation;
+    }
+    .btn-royal:active { transform: scale(0.96); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: 999px;
+      border: 1px solid rgba(197, 160, 89, 0.72);
+      background: rgba(253, 251, 247, 0.85);
+      color: var(--forest);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background-color 0.2s ease, transform 0.2s var(--ease-silk);
+      touch-action: manipulation;
+    }
+    .btn-ghost:active { transform: scale(0.96); }
+
+    /* ================= SCENE 1: ROYAL CARD REVEAL ================= */
+    #scene-1 .scene-bg {
+      background-image: url('assets/images/dk_card_arch_bg.jpg');
+    }
+    #scene-1::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, rgba(253,251,247,0.48) 0%, rgba(248,234,222,0.18) 65%, rgba(55,66,37,0.14) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-quote {
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--olive-dark);
+      max-width: 310px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .sindhi-kicker {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sindhi-kicker::before, .sindhi-kicker::after {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .monogram-seal {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: radial-gradient(circle, rgba(253,251,247,0.92) 0%, rgba(243,224,207,0.8) 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(55, 66, 37, 0.14), inset 0 0 0 4px rgba(197, 160, 89, 0.18);
+    }
+    .monogram-seal svg { width: 72px; height: 72px; }
+
+    .hero-names {
+      font-family: var(--font-display);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.96;
+      color: var(--forest);
+    }
+    .hero-names .name {
+      font-size: clamp(2.45rem, 11vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(253, 251, 247, 0.9);
+    }
+    .hero-names .weds {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.34em;
+      color: var(--gold-deep);
+      margin: 6px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-names .weds::before, .hero-names .weds::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .hero-names .weds::after { transform: scaleX(-1); }
+
+    .hero-date {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--olive-dark);
+      margin: 0;
+    }
+    .hero-sub {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--ink-muted);
+      margin: -4px 0 0;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 310px;
+      margin-top: 2px;
+    }
+    .cd-cell {
+      background: rgba(253, 251, 247, 0.8);
+      border: 1px solid rgba(197, 160, 89, 0.55);
+      border-radius: 12px;
+      padding: 7px 4px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 16px rgba(55, 66, 37, 0.08);
+    }
+    .cd-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1;
+    }
+    .cd-lbl {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin-top: 2px;
+    }
+
+    /* ================= SCENE 2: IDENTITY-LOCKED COUPLE 3D PARALLAX ================= */
+    #scene-2 {
+      background: radial-gradient(circle at 50% 35%, #FDF5EE 0%, var(--parchment) 55%, #E7D4C0 100%);
+    }
+    #scene-2 .scene-bg {
+      background-image: url('assets/images/dk_card_arch_bg.jpg');
+      opacity: 0.42;
+      filter: saturate(0.95);
+    }
+
+    .scene-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin: 0;
+    }
+    .scene-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 6.2vw, 2.25rem);
+      font-weight: 700;
+      color: var(--forest);
+      margin: 0;
+      line-height: 1.08;
+    }
+
+    .parallax-stage {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: min(50dvh, 415px);
+      perspective: 1100px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .parallax-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 170px 170px 26px 26px;
+      background: linear-gradient(175deg, rgba(253,251,247,0.92) 0%, rgba(232,207,183,0.7) 58%, rgba(157,166,138,0.4) 100%);
+      border: 2px solid var(--gold);
+      box-shadow: 0 24px 54px rgba(36, 44, 24, 0.22), inset 0 0 0 6px rgba(253, 251, 247, 0.55);
+      transform-style: preserve-3d;
+      overflow: hidden;
+      transition: transform 0.16s ease-out;
+    }
+
+    .px-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: transform 0.16s ease-out;
+    }
+
+    .px-halo {
+      inset: 14% 8% auto;
+      height: 55%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(227,197,126,0.48) 0%, rgba(210,151,126,0.18) 48%, transparent 72%);
+      filter: blur(8px);
+    }
+
+    .px-cutout {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 18px 8px 0;
+    }
+    .px-cutout img {
+      max-width: 96%;
+      max-height: 98%;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 26px rgba(36, 44, 24, 0.3));
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .bw-grid-preview {
+      position: absolute;
+      inset: 38px 14px 44px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+    .bw-grid-preview img {
+      width: 100%;
+      aspect-ratio: 3/4.2;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 10px 20px rgba(36,44,24,0.22);
+    }
+    .bw-grid-preview img:nth-child(2) { transform: translateY(-10px) scale(1.04); }
+
+    .watermark-foil {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--font-script);
+      font-size: 1.75rem;
+      line-height: 1;
+      text-shadow: 0 2px 12px rgba(253, 251, 247, 0.9);
+      z-index: 6;
+    }
+
+    .tap-hint {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(55, 66, 37, 0.82);
+      color: var(--parchment);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(229, 200, 130, 0.6);
+      z-index: 8;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .mode-chip {
+      padding: 7px 13px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(197, 160, 89, 0.65);
+      background: rgba(253, 251, 247, 0.82);
+      color: var(--forest);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+    .mode-chip[aria-pressed="true"] {
+      background: var(--forest);
+      color: var(--parchment);
+      border-color: var(--forest);
+    }
+
+    /* ================= SCENE 3: SWIPEABLE SCHEDULE CARDS ================= */
+    #scene-3 {
+      background: linear-gradient(165deg, #F6ECDF 0%, #EFE1F4 48%, #F8EADE 100%);
+    }
+
+    .dress-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--lavender-soft);
+      border: 1px solid rgba(123, 99, 168, 0.45);
+      color: #3E2A63;
+      font-size: 0.76rem;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(123, 99, 168, 0.14);
+    }
+    .swatch-dots { display: inline-flex; gap: 4px; }
+    .swatch-dots i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.85);
+      display: inline-block;
+    }
+
+    .carousel {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      padding: 12px 18px 18px;
+      scrollbar-width: none;
+      touch-action: pan-x;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .carousel-track { scroll-behavior: smooth; }
+    }
+
+    .program-card {
+      flex: 0 0 86%;
+      scroll-snap-align: center;
+      border-radius: 26px;
+      padding: 24px 20px;
+      background: linear-gradient(160deg, rgba(253,251,247,0.96) 0%, rgba(248,234,222,0.94) 100%);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 18px 36px rgba(36, 44, 24, 0.14), inset 0 0 0 5px rgba(197, 160, 89, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      transition: transform 0.3s var(--ease-silk);
+    }
+
+    .program-medallion {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(190, 204, 189, 0.55) 0%, rgba(157, 166, 138, 0.38) 100%);
+      border: 1.5px solid var(--gold);
+      color: var(--forest);
+      box-shadow: 0 8px 18px rgba(55, 66, 37, 0.12);
+    }
+    .program-medallion.lavender-glow {
+      background: radial-gradient(circle, #EFE8FA 0%, #D9CBEF 100%);
+      border-color: #9F84CE;
+      color: #4B3278;
+    }
+    .program-medallion svg { width: 38px; height: 38px; }
+
+    .program-title {
+      font-family: var(--font-display);
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--forest);
+      margin: 0;
+    }
+    .program-hindi {
+      font-family: var(--font-hindi);
+      font-size: 0.96rem;
+      color: var(--gold-deep);
+      margin: -6px 0 0;
+    }
+    .program-time {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: var(--gold-bright);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .program-desc {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      margin: 2px 0 0;
+    }
+    .program-note {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4B3278;
+      background: var(--lavender-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .program-note.royal-note {
+      color: var(--olive-dark);
+      background: rgba(197, 160, 89, 0.18);
+    }
+
+    .carousel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 2px;
+    }
+    .carousel-markers {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .carousel-markers button {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      touch-action: manipulation;
+    }
+    .carousel-markers button::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(55, 66, 37, 0.28);
+      transition: all 0.25s var(--ease-silk);
+    }
+    .carousel-markers button[aria-current="true"]::before {
+      width: 22px;
+      background: var(--forest);
+      outline: 1.5px solid var(--gold);
+      outline-offset: 1px;
+    }
+
+    /* ================= SCENE 4: CUSTOM-COLORED ROUTE MAP ================= */
+    #scene-4 {
+      background: linear-gradient(180deg, #212918 0%, #2D3520 55%, #1D2315 100%);
+      color: var(--parchment);
+    }
+    #scene-4 .scene-eyebrow { color: var(--gold-bright); }
+    #scene-4 .scene-title { color: var(--ivory); }
+
+    .venue-hindi {
+      font-family: var(--font-hindi);
+      font-size: 0.96rem;
+      color: var(--gold-bright);
+      margin: -6px 0 0;
+    }
+
+    .map-shell {
+      position: relative;
+      width: 100%;
+      height: 225px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      background: #1B2114;
+    }
+
+    #wedding-map {
+      width: 100%;
+      height: 100%;
+      background: #1B2114;
+    }
+
+    /* Transform map tiles into Royal Forest & Antique Gold (zero blue/white map!) */
+    #wedding-map .leaflet-tile-pane {
+      filter: sepia(0.55) hue-rotate(28deg) saturate(0.9) brightness(0.96) contrast(1.08);
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(27, 33, 20, 0.78) !important;
+      color: #C5A059 !important;
+    }
+    .leaflet-control-attribution a { color: #E5C882 !important; }
+
+    .lotus-pin {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+    }
+    .lotus-pin .pulse {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      opacity: 0.65;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .lotus-pin .pulse {
+        animation: pinPulse 2.2s ease-out infinite;
+      }
+      @keyframes pinPulse {
+        0% { transform: scale(0.75); opacity: 0.9; }
+        100% { transform: scale(1.65); opacity: 0; }
+      }
+    }
+    .lotus-pin .core {
+      width: 28px;
+      height: 28px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
+      border: 2px solid var(--ivory);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.45);
+      display: grid;
+      place-items: center;
+    }
+    .lotus-pin .core span {
+      transform: rotate(45deg);
+      font-size: 12px;
+      color: var(--forest-deep);
+      font-weight: 800;
+    }
+
+    .venue-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 11px;
+      align-items: center;
+      padding: 9px;
+      border-radius: 16px;
+      background: rgba(253, 251, 247, 0.08);
+      border: 1px solid rgba(197, 160, 89, 0.42);
+      text-align: left;
+    }
+    .venue-strip img {
+      width: 98px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid rgba(229, 200, 130, 0.5);
+    }
+    .venue-addr {
+      font-size: 0.74rem;
+      line-height: 1.4;
+      color: rgba(253, 251, 247, 0.9);
+      margin: 0;
+    }
+    .venue-addr strong { color: var(--gold-bright); }
+
+    .cta-directions {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ivory);
+      background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 65%, var(--gold-deep) 100%);
+      color: var(--forest-deep);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 14px 32px rgba(197, 160, 89, 0.35);
+      touch-action: manipulation;
+    }
+    .cta-directions:active { transform: scale(0.97); }
+
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .contact-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(253, 251, 247, 0.1);
+      border: 1px solid rgba(229, 200, 130, 0.38);
+      color: var(--parchment);
+      font-size: 0.72rem;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* ================= SCENE 5: VIRTUAL COUPLE SELFIE BOOTH ================= */
+    #scene-5 {
+      background: radial-gradient(circle at 50% 25%, #FDF5EE 0%, var(--parchment) 60%, #E7D4C0 100%);
+    }
+
+    .booth-frame {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 3 / 4;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2.5px solid var(--gold);
+      background: linear-gradient(160deg, #2D3520, #1F2617);
+      box-shadow: 0 24px 50px rgba(36, 44, 24, 0.25);
+    }
+
+    #booth-video, #booth-fallback-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #booth-video.mirror { transform: scaleX(-1); }
+
+    .booth-overlay-frame {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 10px solid transparent;
+      border-radius: 24px;
+      box-shadow: inset 0 0 0 2px rgba(229, 200, 130, 0.85), inset 0 0 36px rgba(36, 44, 24, 0.35);
+      z-index: 3;
+    }
+
+    .booth-couple-cutout {
+      position: absolute;
+      bottom: 0;
+      right: -6%;
+      height: 66%;
+      width: auto;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 4;
+      filter: drop-shadow(-6px 10px 18px rgba(0, 0, 0, 0.4));
+    }
+
+    .booth-watermark {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .booth-watermark span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(36, 44, 24, 0.72);
+      border: 1px solid rgba(229, 200, 130, 0.65);
+      color: var(--gold-bright);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .booth-script-stamp {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      z-index: 5;
+      pointer-events: none;
+      text-align: left;
+    }
+    .booth-script-stamp strong {
+      display: block;
+      font-family: var(--font-script);
+      font-size: 1.75rem;
+      color: var(--ivory);
+      line-height: 0.95;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    .booth-script-stamp small {
+      color: var(--gold-bright);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .booth-status {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px;
+      color: var(--parchment);
+      z-index: 2;
+      background: radial-gradient(circle at 30% 25%, rgba(197,160,89,0.22), transparent 55%), linear-gradient(160deg, #374225, #1D2414);
+      text-align: center;
+    }
+    .booth-status.hidden { display: none; }
+    .booth-status p { margin: 0; font-size: 0.82rem; max-width: 190px; line-height: 1.45; color: rgba(248, 234, 222, 0.9); }
+
+    .booth-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      transition: opacity 0.25s ease;
+    }
+    .flash-overlay.flash { opacity: 0.85; }
+
+    /* Bottom Floating Navigation Pill */
+    .bottom-nav {
+      position: fixed;
+      bottom: calc(12px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(253, 251, 247, 0.9);
+      border: 1px solid rgba(197, 160, 89, 0.65);
+      box-shadow: 0 12px 30px rgba(36, 44, 24, 0.18);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      min-height: 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      touch-action: manipulation;
+    }
+    .nav-tab[aria-current="true"] {
+      background: var(--forest);
+      color: var(--gold-bright);
+    }
+
+    /* Native Family & QR Dialogs */
+    dialog.royal-dialog {
+      width: min(92vw, 420px);
+      max-height: 82dvh;
+      border-radius: 24px;
+      border: 2px solid var(--gold);
+      background: linear-gradient(170deg, var(--ivory) 0%, var(--parchment) 100%);
+      color: var(--forest);
+      padding: 22px 20px;
+      box-shadow: 0 30px 70px rgba(24, 30, 14, 0.42);
+    }
+    dialog.royal-dialog::backdrop {
+      background: rgba(24, 30, 14, 0.68);
+      backdrop-filter: blur(4px);
+    }
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.4);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .dialog-head h3 {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      margin: 0;
+    }
+    .family-block {
+      background: rgba(253,251,247,0.8);
+      border: 1px solid rgba(197,160,89,0.42);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .family-block h4 {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-deep);
+      margin: 0 0 6px;
+    }
+    .family-block p {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      line-height: 1.45;
+      margin: 0;
+      color: var(--forest);
+    }
+  </style>
+</head>
+<body>
+  <!-- Inline Verified Config (synced via scripts/sync_config_to_html.py) -->
+  <script id="wedding-config" type="application/json">
+{
+  "data_status": "VERIFIED_FROM_UPLOADED_CARD_PDF",
+  "source_pdf": "Deepak_WEDS_Khushi_Wedding_Invitation_compressed-a8z5wc.pdf",
+  "couple": {
+    "groom_first": "Deepak",
+    "groom_full": "Deepak Motwani",
+    "groom_grandson_of": "Smt. Devi Bai (W/o Late Shri Ramchandra Motwani)",
+    "groom_son_of": "Shobhraj Motwani & Smt. Asha Motwani",
+    "bride_first": "Khushi",
+    "bride_full": "Khushi Daswani",
+    "bride_daughter_of": "Jyoti Gulab Daswani (W/o Late Dilip Gulab Daswani), Jaipur",
+    "monogram": "D & K",
+    "monogram_short": "D&K"
+  },
+  "hashtags": {
+    "primary": "#DeepakKiKhushi",
+    "secondary": "#DKForever2027",
+    "rejected_legacy": "#Milan2027"
+  },
+  "event_date": {
+    "iso": "2027-01-10",
+    "display": "10 January 2027",
+    "day": "Sunday",
+    "muhurat_target_ist": "2027-01-10T12:00:00+05:30"
+  },
+  "quotes": {
+    "page1_exact": "This is the day the Lord has made; let us rejoice and be glad in it.",
+    "page1_sub": "With the Blessings of God and Our Elders",
+    "sindhi_invocation": "Jiye Jhulelal",
+    "sindhi_welcome": "Dil se Swagat",
+    "sindhi_bond": "Saat Janmon Ka Bandhan"
+  },
+  "dress_theme": {
+    "applies_to": "Haldi & Mehndi",
+    "label": "Lavender or Light Purple 💜",
+    "swatches": [
+      "#C9B8E6",
+      "#A992D4",
+      "#E6DCF5",
+      "#7B63A8"
+    ]
+  },
+  "palette": {
+    "parchment_bg": "#F8EADE",
+    "parchment_warm": "#F3E0CF",
+    "sand_tint": "#E8CFB7",
+    "sage_wave": "#9DA68A",
+    "sage_soft": "#B8AC8B",
+    "forest_deep": "#374225",
+    "olive_dark": "#4A4425",
+    "gold_foil": "#C5A059",
+    "gold_bright": "#E3C57E",
+    "blush_peony": "#D2977E",
+    "rose_accent": "#B86E6B",
+    "lavender_theme": "#9F84CE",
+    "map_night_bg": "#1F2617"
+  },
+  "programs": [
+    {
+      "id": "haldi",
+      "title": "Haldi",
+      "hindi": "हल्दी रस्म",
+      "time": "12:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "haldi",
+      "theme_note": "Dress Code: Lavender or Light Purple",
+      "description": "Sunlit blessings, turmeric glow & joyful Sindhi ladas as families come together."
+    },
+    {
+      "id": "mehndi",
+      "title": "Mehndi",
+      "hindi": "मेहंदी उत्सव",
+      "time": "12:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "mehndi",
+      "theme_note": "Dress Code: Lavender or Light Purple",
+      "description": "Intricate henna motifs, lavender floral charm & celebratory afternoon music."
+    },
+    {
+      "id": "baraat",
+      "title": "Baraat",
+      "hindi": "बारात स्वागत",
+      "time": "6:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "baraat",
+      "theme_note": "Royal Traditional / Evening Festive",
+      "description": "Grand dhol beats, royal Swagat ceremony & joyful arrival of Deepak Motwani."
+    },
+    {
+      "id": "dinner",
+      "title": "Dinner",
+      "hindi": "शुभ प्रीतिभोज",
+      "time": "8:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "dinner",
+      "theme_note": "Dil se Swagat — Vegetarian Royal Feast",
+      "description": "Warm Jaipur hospitality, celebratory feast & blessings under palace lights."
+    }
+  ],
+  "venue": {
+    "name": "Manglam Palace & Guest House",
+    "hindi": "मंगलम पैलेस एंड गेस्ट हाउस",
+    "landmark": "Near Kotak Mahindra / ICICI Bank & Hyatt Regency",
+    "address": "ISKCON Road, Opp. Vijay Path, Muhana Mandi Road, Mansarovar, Jaipur, Rajasthan - 302020",
+    "plus_code": "RQG3+W7F, Jaipur",
+    "lat": 26.827313,
+    "lng": 75.753172,
+    "maps_directions_url": "https://www.google.com/maps/dir/?api=1&destination=26.827313,75.753172&travelmode=driving",
+    "maps_search_url": "https://www.google.com/maps/search/?api=1&query=26.827313,75.753172",
+    "contacts": [
+      {
+        "name": "Mukesh Todawat",
+        "phone": "9610422787"
+      },
+      {
+        "name": "Krishan Todawat",
+        "phone": "9587264008"
+      }
+    ]
+  },
+  "family": {
+    "special_invitation": [
+      "Sushila Pamnani",
+      "Ishwari – Mahesh",
+      "Jana – Shyam",
+      "Murli – Mona",
+      "Deepa – Sumit"
+    ],
+    "welcome_by": [
+      "Vijay (Vicky)",
+      "Khushi – Prem",
+      "Riya – Ansh"
+    ],
+    "nanihal": [
+      "Bhagwan – Savitri",
+      "Deendayal",
+      "Deva – Nandini",
+      "Sonu – Neetu",
+      "Mohini",
+      "Babli – Farasram",
+      "Ajju"
+    ],
+    "best_wishes_from": "Shankar (Babu), Devanand, Murli, Lucky, Vijay, Prem — All Motwani Family",
+    "compliments_from": {
+      "name": "Shobhraj Motwani",
+      "address": "115/66, Agarwal Farm, Thadi Market, Mansarovar, Jaipur",
+      "phones": [
+        "8003505480",
+        "9664321978"
+      ]
+    }
+  },
+  "assets": {
+    "card_bg": "assets/images/dk_card_arch_bg.jpg",
+    "royal_portrait": "assets/images/dk_royal_portrait.jpg",
+    "royal_cutout": "assets/cutouts/dk_royal_cutout.png",
+    "standing_cutout": "assets/cutouts/couple_standing_cutout.png",
+    "closeup_cutout": "assets/cutouts/couple_closeup_cutout.png",
+    "venue_preview": "assets/images/manglam_palace_preview.jpg",
+    "bw_moments": [
+      "assets/images/unpacked/bw_bottom_left.jpg",
+      "assets/images/unpacked/bw_bottom_mid.jpg",
+      "assets/images/unpacked/bw_bottom_right.jpg"
+    ],
+    "cake_moment": "assets/images/unpacked/cake_couple_smile.jpg"
+  },
+  "audio_slots": {
+    "intro_lada": "assets/audio/01_sindhi_lada.mp3",
+    "phonk_drop": "assets/audio/02_phonk_drop.mp3",
+    "romantic_underscore": "assets/audio/03_romantic_wedding.mp3"
+  },
+  "deploy": {
+    "live_url": "https://j55884486-hash.github.io/wedding-story/",
+    "repo_url": "https://github.com/j55884486-hash/wedding-story"
+  }
+}
+  </script>
+
+  <!-- 3D Three.js Stage + 2D Petal Shower Overlay -->
+  <canvas id="three-stage" aria-hidden="true"></canvas>
+  <canvas id="petal-canvas" aria-hidden="true"></canvas>
+  <div id="flash" class="flash-overlay" aria-hidden="true"></div>
+
+  <!-- Top Progress Story HUD -->
+  <header class="story-hud">
+    <div class="progress-rail" role="tablist" aria-label="Story progress">
+      <button type="button" class="progress-seg" data-goto="0" aria-label="Scene 1: Welcome"></button>
+      <button type="button" class="progress-seg" data-goto="1" aria-label="Scene 2: Couple"></button>
+      <button type="button" class="progress-seg" data-goto="2" aria-label="Scene 3: Schedule"></button>
+      <button type="button" class="progress-seg" data-goto="3" aria-label="Scene 4: Venue Map"></button>
+      <button type="button" class="progress-seg" data-goto="4" aria-label="Scene 5: Selfie Booth"></button>
+    </div>
+    <div class="hud-controls">
+      <div class="brand-pill">
+        <span>D&amp;K</span>
+        <span class="tag">#DeepakKiKhushi</span>
+      </div>
+      <div class="hud-btns">
+        <button type="button" class="icon-btn" id="auto-toggle" aria-label="Play auto-advance story" title="Play or pause auto-story">
+          <svg id="auto-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="qr-open-btn" aria-label="Open permanent QR code" title="Show shareable QR">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3m-3 7h-3v-3"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn vinyl-btn" id="audio-toggle" aria-label="Unmute wedding music" aria-pressed="false" title="Toggle music">
+          <svg id="audio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="audio-toast" class="audio-toast" role="status" aria-live="polite">♪ Sindhi Lada</div>
+
+  <!-- Main Vertical 5-Scene Story -->
+  <main id="story-track" class="story-track" aria-label="Deepak weds Khushi interactive wedding story">
+
+    <!-- SCENE 1: Royal Card Sync & 3D Miniature Reveal -->
+    <section id="scene-1" class="scene active" data-scene="0" aria-label="Welcome and royal reveal">
+      <div class="scene-bg" aria-hidden="true"></div>
+      <div class="scene-inner">
+        <p class="card-quote reveal">“This is the day the Lord has made;<br/>let us rejoice and be glad in it.”</p>
+        <span class="sindhi-kicker reveal d1">Jiye Jhulelal • Dil se Swagat</span>
+
+        <div class="monogram-seal reveal d1" aria-label="D and K wedding monogram">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#C5A059" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="36" y="49" font-family="Cormorant Garamond, Georgia, serif" font-size="30" font-weight="600" fill="#374225" text-anchor="middle">D</text>
+            <text x="51" y="61" font-family="Great Vibes, cursive" font-size="34" fill="#9A7734" text-anchor="middle">&amp;</text>
+            <text x="68" y="69" font-family="Cormorant Garamond, Georgia, serif" font-size="30" font-weight="600" fill="#374225" text-anchor="middle">K</text>
+          </svg>
+        </div>
+
+        <h1 class="hero-names reveal d2">
+          <span class="name">Deepak</span>
+          <span class="weds">Weds</span>
+          <span class="name">Khushi</span>
+        </h1>
+
+        <p class="hero-date reveal d3">10 January 2027 • Sunday</p>
+        <p class="hero-sub reveal d3">With the Blessings of God and Our Elders</p>
+
+        <div class="countdown-grid reveal d3" id="countdown" aria-label="Countdown to wedding day">
+          <div class="cd-cell"><span class="cd-num" id="cd-d">--</span><span class="cd-lbl">Days</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">Hrs</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">Min</span></div>
+          <div class="cd-cell"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">Sec</span></div>
+        </div>
+
+        <div class="pill-row reveal d4">
+          <button type="button" class="btn-royal" id="enter-btn">
+            <span>Enter Celebration</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: Identity-Locked Couple Showcase & Viral Micro-Interactions -->
+    <section id="scene-2" class="scene" data-scene="1" aria-label="Couple showcase and interactive petals">
+      <div class="scene-bg" aria-hidden="true"></div>
+      <div class="scene-inner">
+        <p class="scene-eyebrow reveal">Saat Janmon Ka Bandhan</p>
+        <h2 class="scene-title reveal d1">Deepak &amp; Khushi</h2>
+
+        <div class="parallax-stage reveal d2" id="parallax-stage" role="button" tabindex="0" aria-label="Tap to shower rose petals over Deepak and Khushi">
+          <div class="parallax-card" id="parallax-card">
+            <span class="tap-hint" id="tap-hint">Tap for petal shower • Tilt in 3D</span>
+            <div class="px-layer px-halo" data-depth="0.45"></div>
+
+            <!-- Layer 1: Royal Identity-Locked Cutout -->
+            <div class="px-layer px-cutout" id="couple-royal-layer" data-depth="1.15">
+              <img src="assets/cutouts/dk_royal_cutout.png" alt="Deepak Motwani and Khushi Daswani in royal wedding attire" decoding="async" />
+            </div>
+
+            <!-- Layer 2: Real Pre-Wedding Cutout -->
+            <div class="px-layer px-cutout" id="couple-real-layer" data-depth="1.15" hidden>
+              <img src="assets/cutouts/couple_standing_cutout.png" alt="Deepak and Khushi candid pre-wedding portrait cutout" decoding="async" />
+            </div>
+
+            <!-- Layer 3: Unpacked B&W Collage Moments -->
+            <div class="px-layer bw-grid-preview" id="couple-bw-layer" data-depth="0.9" hidden>
+              <img src="assets/images/unpacked/bw_bottom_left.jpg" alt="Deepak and Khushi portrait 1" loading="lazy" />
+              <img src="assets/images/unpacked/bw_bottom_mid.jpg" alt="Deepak and Khushi under floral arch" loading="lazy" />
+              <img src="assets/images/unpacked/bw_bottom_right.jpg" alt="Deepak and Khushi smiling together" loading="lazy" />
+            </div>
+
+            <div class="watermark-foil gold-foil">#DeepakKiKhushi</div>
+          </div>
+        </div>
+
+        <div class="pill-row reveal d3" role="group" aria-label="Switch couple portrait style">
+          <button type="button" class="mode-chip" data-portrait="royal" aria-pressed="true">Royal Look</button>
+          <button type="button" class="mode-chip" data-portrait="real" aria-pressed="false">Candid Cutout</button>
+          <button type="button" class="mode-chip" data-portrait="bw" aria-pressed="false">Story Moments</button>
+        </div>
+
+        <div class="pill-row reveal d4">
+          <button type="button" class="btn-ghost" id="family-open-btn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>
+            Family Blessings
+          </button>
+          <button type="button" class="btn-ghost" id="gyro-btn">Enable 3D Tilt</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: Interactive Wedding Schedule Cards -->
+    <section id="scene-3" class="scene" data-scene="2" aria-label="Wedding programs schedule">
+      <div class="scene-inner">
+        <p class="scene-eyebrow reveal">10 January 2027 • Sunday</p>
+        <h2 class="scene-title reveal d1">Wedding Programs</h2>
+
+        <div class="dress-banner reveal d1">
+          <span class="swatch-dots" aria-hidden="true">
+            <i style="background:#E6DCF5"></i>
+            <i style="background:#C9B8E6"></i>
+            <i style="background:#9F84CE"></i>
+          </span>
+          <span>Haldi &amp; Mehndi: Lavender / Light Purple</span>
+        </div>
+
+        <div class="carousel reveal d2" role="region" aria-roledescription="carousel" aria-label="Wedding ceremony schedule">
+          <div class="carousel-track" id="schedule-track" tabindex="0" role="group" aria-label="Ceremony cards">
+
+            <article class="program-card" role="group" aria-roledescription="slide" aria-label="1 of 4" data-marker-name="Haldi">
+              <div class="program-medallion lavender-glow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12h16c0 4.5-3.6 7-8 7s-8-2.5-8-7z"/><path d="M7 12c1-3 3-4.5 5-4.5s4 1.5 5 4.5"/><path d="M12 5v2"/>
+                </svg>
+              </div>
+              <h3 class="program-title">Haldi</h3>
+              <p class="program-hindi">हल्दी रस्म</p>
+              <span class="program-time">12:00 PM</span>
+              <p class="program-desc">Sunlit blessings, turmeric glow &amp; joyful Sindhi ladas as both families come together.</p>
+              <span class="program-note">Theme: Lavender or Light Purple</span>
+            </article>
+
+            <article class="program-card" role="group" aria-roledescription="slide" aria-label="2 of 4" data-marker-name="Mehndi">
+              <div class="program-medallion lavender-glow" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3c2 4 6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 4-7 6-11z"/><path d="M12 9v8m-3-3 3 2 3-2"/>
+                </svg>
+              </div>
+              <h3 class="program-title">Mehndi</h3>
+              <p class="program-hindi">मेहंदी उत्सव</p>
+              <span class="program-time">12:00 PM</span>
+              <p class="program-desc">Intricate henna motifs, pastel lavender floral charm &amp; celebratory afternoon melodies.</p>
+              <span class="program-note">Theme: Lavender or Light Purple</span>
+            </article>
+
+            <article class="program-card" role="group" aria-roledescription="slide" aria-label="3 of 4" data-marker-name="Baraat">
+              <div class="program-medallion" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 17l3-9 5 4 5-4 3 9H4z"/><path d="M6 17v2m12-2v2M12 4v3"/><circle cx="12" cy="14" r="1"/>
+                </svg>
+              </div>
+              <h3 class="program-title">Baraat</h3>
+              <p class="program-hindi">बारात स्वागत</p>
+              <span class="program-time">6:00 PM</span>
+              <p class="program-desc">Grand dhol beats, royal Swagat ceremony &amp; joyful arrival of Deepak Motwani in Mansarovar.</p>
+              <span class="program-note royal-note">Royal Traditional / Evening Festive</span>
+            </article>
+
+            <article class="program-card" role="group" aria-roledescription="slide" aria-label="4 of 4" data-marker-name="Dinner">
+              <div class="program-medallion" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 16h18"/><path d="M5 16a7 7 0 0 1 14 0"/><path d="M12 6v3m-3-2v1m6-1v1"/><path d="M4 19h16"/>
+                </svg>
+              </div>
+              <h3 class="program-title">Dinner</h3>
+              <p class="program-hindi">शुभ प्रीतिभोज</p>
+              <span class="program-time">8:00 PM</span>
+              <p class="program-desc">Dil se Swagat! Join us for a royal vegetarian Jaipur feast under glowing palace lights.</p>
+              <span class="program-note royal-note">Manglam Palace • Vegetarian Feast</span>
+            </article>
+
+          </div>
+
+          <div class="carousel-nav">
+            <button type="button" class="icon-btn" id="sched-prev" aria-label="Previous ceremony">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <nav class="carousel-markers" id="sched-markers" aria-label="Choose ceremony"></nav>
+            <button type="button" class="icon-btn" id="sched-next" aria-label="Next ceremony">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <p class="sr-only" id="sched-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <button type="button" class="btn-royal reveal d3" id="ics-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Add 10 Jan 2027 to Calendar
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 4: Custom-Colored Route Map & Venue Navigation -->
+    <section id="scene-4" class="scene" data-scene="3" aria-label="Venue location and directions">
+      <div class="scene-inner">
+        <p class="scene-eyebrow reveal">The Royal Venue • Jaipur</p>
+        <h2 class="scene-title reveal d1">Manglam Palace &amp; Guest House</h2>
+        <p class="venue-hindi reveal d1">मंगलम पैलेस एंड गेस्ट हाउस</p>
+
+        <div class="map-shell reveal d2">
+          <div id="wedding-map" role="application" aria-label="Custom royal dark-gold map showing Manglam Palace & Guest House in Mansarovar, Jaipur"></div>
+        </div>
+
+        <div class="venue-strip reveal d2">
+          <img src="assets/images/manglam_palace_preview.jpg" alt="Evening courtyard preview of Jaipur wedding palace venue" loading="lazy" />
+          <p class="venue-addr">
+            <strong>Near Kotak Mahindra / ICICI Bank &amp; Hyatt Regency</strong><br/>
+            ISKCON Road, Opp. Vijay Path, Muhana Mandi Road, Mansarovar, Jaipur - 302020<br/>
+            <span>Plus Code: <strong>RQG3+W7F</strong></span>
+          </p>
+        </div>
+
+        <a class="cta-directions reveal d3" href="https://www.google.com/maps/dir/?api=1&destination=26.827313,75.753172&travelmode=driving" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 22l10-4 10 4L12 2z"/>
+          </svg>
+          Get Directions / Rasta Dekhein
+        </a>
+
+        <div class="contact-row reveal d4">
+          <a class="contact-chip" href="tel:+919610422787">Mukesh: 9610422787</a>
+          <a class="contact-chip" href="tel:+919587264008">Krishan: 9587264008</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: Virtual Couple Selfie Booth -->
+    <section id="scene-5" class="scene" data-scene="4" aria-label="Virtual selfie booth with Deepak and Khushi">
+      <div class="scene-inner">
+        <p class="scene-eyebrow reveal">#DeepakKiKhushi • #DKForever2027</p>
+        <h2 class="scene-title reveal d1">Selfie with the Couple</h2>
+
+        <div class="booth-frame reveal d2" id="booth-frame">
+          <video id="booth-video" class="mirror" autoplay playsinline muted></video>
+          <img id="booth-fallback-img" alt="Uploaded selfie photo preview" hidden />
+
+          <div class="booth-status" id="booth-status">
+            <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#E5C882" stroke-width="1.6" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+            </svg>
+            <p id="booth-status-text">Tap <strong>Open Camera</strong> or upload a photo to take a keepsake selfie with Deepak &amp; Khushi!</p>
+          </div>
+
+          <div class="booth-overlay-frame"></div>
+          <div class="booth-watermark">
+            <span>D &amp; K • Jaipur</span>
+            <span>#DeepakKiKhushi</span>
+          </div>
+          <img id="booth-couple-img" class="booth-couple-cutout" src="assets/cutouts/dk_royal_cutout.png" alt="Deepak and Khushi cutout overlay" crossorigin="anonymous" />
+          <div class="booth-script-stamp">
+            <strong>Deepak &amp; Khushi</strong>
+            <small>10.01.2027</small>
+          </div>
+        </div>
+
+        <div class="booth-actions reveal d3">
+          <button type="button" class="btn-royal" id="cam-start-btn">Open Camera</button>
+          <button type="button" class="btn-ghost" id="cam-flip-btn" hidden>Flip Camera</button>
+          <button type="button" class="btn-royal" id="snap-btn" hidden>Snap &amp; Save</button>
+          <label class="btn-ghost" style="cursor:pointer;">
+            Upload Photo
+            <input type="file" id="booth-file-input" accept="image/*" class="sr-only" />
+          </label>
+          <button type="button" class="btn-ghost" id="booth-swap-cutout">Swap Pose</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Persistent Pill Navigation -->
+  <nav class="bottom-nav" aria-label="Story sections">
+    <button type="button" class="nav-tab" data-goto="0" aria-current="true">Card</button>
+    <button type="button" class="nav-tab" data-goto="1">Couple</button>
+    <button type="button" class="nav-tab" data-goto="2">Events</button>
+    <button type="button" class="nav-tab" data-goto="3">Map</button>
+    <button type="button" class="nav-tab" data-goto="4">Selfie</button>
+  </nav>
+
+  <!-- Family Blessings Dialog -->
+  <dialog id="family-dialog" class="royal-dialog" aria-labelledby="family-dialog-title">
+    <div class="dialog-head">
+      <h3 id="family-dialog-title">With Love &amp; Blessings</h3>
+      <button type="button" class="icon-btn" id="family-close-btn" aria-label="Close family dialog">✕</button>
+    </div>
+    <div class="family-block">
+      <h4>The Groom • Deepak Motwani</h4>
+      <p>Grandson of Smt. Devi Bai (W/o Late Shri Ramchandra Motwani)<br/>Son of <strong>Shobhraj Motwani &amp; Smt. Asha Motwani</strong></p>
+    </div>
+    <div class="family-block">
+      <h4>The Bride • Khushi Daswani</h4>
+      <p>Daughter of <strong>Jyoti Gulab Daswani</strong><br/>(W/o Late Dilip Gulab Daswani), Jaipur</p>
+    </div>
+    <div class="family-block">
+      <h4>Special Invitation</h4>
+      <p>Sushila Pamnani • Ishwari – Mahesh • Jana – Shyam • Murli – Mona • Deepa – Sumit</p>
+    </div>
+    <div class="family-block">
+      <h4>Welcome By</h4>
+      <p>Vijay (Vicky) • Khushi – Prem • Riya – Ansh</p>
+    </div>
+    <div class="family-block">
+      <h4>Nanihal</h4>
+      <p>Bhagwan – Savitri • Deendayal • Deva – Nandini • Sonu – Neetu • Mohini • Babli – Farasram • Ajju</p>
+    </div>
+    <div class="family-block">
+      <h4>Best Wishes &amp; Compliments</h4>
+      <p>Shankar (Babu), Devanand, Murli, Lucky, Vijay, Prem — All Motwani Family<br/><strong>Shobhraj Motwani</strong><br/>115/66, Agarwal Farm, Thadi Market, Mansarovar, Jaipur<br/><a href="tel:+918003505480" style="color:#374225;font-weight:700;">8003505480</a> • <a href="tel:+919664321978" style="color:#374225;font-weight:700;">9664321978</a></p>
+    </div>
+  </dialog>
+
+  <!-- Shareable Permanent QR Dialog -->
+  <dialog id="qr-dialog" class="royal-dialog" aria-labelledby="qr-dialog-title">
+    <div class="dialog-head">
+      <h3 id="qr-dialog-title">Permanent Story QR</h3>
+      <button type="button" class="icon-btn" id="qr-close-btn" aria-label="Close QR dialog">✕</button>
+    </div>
+    <div style="text-align:center;">
+      <img src="assets/qr/wedding_story_qr.png" alt="Permanent D&K QR code for Deepak weds Khushi wedding story" style="width:220px;height:220px;border-radius:16px;border:2px solid #C5A059;box-shadow:0 12px 24px rgba(36,44,24,0.16);" />
+      <p style="font-size:0.82rem;color:#5C5540;margin:12px 0;">High-contrast Error Correction <strong>H</strong> • Never expires.<br/>Share <strong>#DeepakKiKhushi</strong> with guests!</p>
+      <a class="btn-royal" href="assets/qr/wedding_story_qr.png" download="Deepak_Khushi_QR.png">Download Print QR</a>
+    </div>
+  </dialog>
+
+  <!-- Three.js & Leaflet Libraries -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+
+  <script type="module">
+    const CONFIG = JSON.parse(document.getElementById('wedding-config').textContent);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scenes = Array.from(document.querySelectorAll('.scene'));
+    const track = document.getElementById('story-track');
+    const progSegs = Array.from(document.querySelectorAll('.progress-seg'));
+    const navTabs = Array.from(document.querySelectorAll('.nav-tab'));
+    let activeScene = 0;
+    let mapInitialized = false;
+    let autoTimer = null;
+    let autoPlaying = false;
+
+    /* ----------------------------------------------------
+       1. SCENE NAVIGATION & PROGRESS BAR
+    ---------------------------------------------------- */
+    function updateSceneUI(idx) {
+      activeScene = idx;
+      scenes.forEach((s, i) => s.classList.toggle('active', i === idx));
+      progSegs.forEach((seg, i) => seg.style.setProperty('--fill', i <= idx ? '1' : '0'));
+      navTabs.forEach((tab, i) => {
+        if (i === idx) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+      });
+
+      if (idx === 3 && !mapInitialized) {
+        initRoyalMap();
+      }
+      audioEngine.onSceneChange(idx);
+      if (window.__dkThree) window.__dkThree.setScene(idx);
+    }
+
+    function goToScene(idx) {
+      const target = Math.max(0, Math.min(scenes.length - 1, idx));
+      track.scrollTo({ top: target * window.innerHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+
+    document.querySelectorAll('[data-goto]').forEach((el) => {
+      el.addEventListener('click', () => goToScene(Number(el.dataset.goto)));
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          const idx = Number(entry.target.dataset.scene);
+          if (idx !== activeScene) updateSceneUI(idx);
+        }
+      });
+    }, { root: track, threshold: [0.55] });
+    scenes.forEach((s) => io.observe(s));
+    updateSceneUI(0);
+
+    // Auto-advance play/pause button (WCAG 2.2.2)
+    const autoBtn = document.getElementById('auto-toggle');
+    const autoIcon = document.getElementById('auto-icon');
+    function setAutoPlay(on) {
+      autoPlaying = on;
+      clearInterval(autoTimer);
+      autoBtn.setAttribute('aria-label', on ? 'Pause auto-advance story' : 'Play auto-advance story');
+      autoIcon.innerHTML = on
+        ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      if (on) {
+        autoTimer = setInterval(() => {
+          goToScene((activeScene + 1) % scenes.length);
+        }, 7000);
+      }
+    }
+    autoBtn.addEventListener('click', () => setAutoPlay(!autoPlaying));
+
+    /* ----------------------------------------------------
+       2. LIVE COUNTDOWN TO 10 JAN 2027, 12:00 PM IST
+    ---------------------------------------------------- */
+    const targetMs = new Date(CONFIG.event_date.muhurat_target_ist).getTime();
+    const cdEls = {
+      d: document.getElementById('cd-d'),
+      h: document.getElementById('cd-h'),
+      m: document.getElementById('cd-m'),
+      s: document.getElementById('cd-s'),
+    };
+    function tickCountdown() {
+      const diff = Math.max(0, targetMs - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      cdEls.d.textContent = String(d).padStart(2, '0');
+      cdEls.h.textContent = String(h).padStart(2, '0');
+      cdEls.m.textContent = String(m).padStart(2, '0');
+      cdEls.s.textContent = String(s).padStart(2, '0');
+    }
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+
+    /* ----------------------------------------------------
+       3. DYNAMIC AUDIO ENGINE (MP3 SLOTS + SYNTH FALLBACK)
+       Intro: Sindhi Lada -> Couple Drop: Phonk -> Romantic
+    ---------------------------------------------------- */
+    const audioEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let muted = true;
+      let stepTimer = null;
+      let currentMode = 'lada';
+      let beatStep = 0;
+      const toast = document.getElementById('audio-toast');
+      const btn = document.getElementById('audio-toggle');
+      const icon = document.getElementById('audio-icon');
+
+      let toastTimer = null;
+      function showToast(label) {
+        if (muted) return;
+        toast.textContent = label;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function initContext() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.0001;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      }
+
+      function tone(freq, dur, type = 'triangle', gainAmt = 0.14, when = 0, slideTo = null) {
+        if (!ctx || muted) return;
+        const t = ctx.currentTime + when;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(gainAmt, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      }
+
+      function noiseHit(dur = 0.08, gainAmt = 0.09, hp = 1600) {
+        if (!ctx || muted) return;
+        const sr = ctx.sampleRate;
+        const buf = ctx.createBuffer(1, Math.floor(sr * dur), sr);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filt = ctx.createBiquadFilter();
+        filt.type = 'highpass';
+        filt.frequency.value = hp;
+        const g = ctx.createGain();
+        g.gain.value = gainAmt;
+        src.connect(filt);
+        filt.connect(g);
+        g.connect(masterGain);
+        src.start();
+      }
+
+      function tickGroove() {
+        if (muted || !ctx) return;
+        if (currentMode === 'lada') {
+          // Festive Sindhi Lada dholak bounce (128 BPM 8th notes)
+          const s = beatStep % 8;
+          if (s === 0 || s === 3 || s === 6) tone(118, 0.2, 'sine', 0.28, 0, 56);
+          if (s === 2 || s === 4 || s === 7) tone(360, 0.09, 'triangle', 0.11, 0, 210);
+          if (s === 1 || s === 5) noiseHit(0.05, 0.05, 2800);
+          const scale = [293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63];
+          if (s % 2 === 0) tone(scale[s], 0.28, 'sine', 0.08);
+        } else if (currentMode === 'phonk') {
+          // Couple reveal viral phonk beat-drop -> smoothly drops energy into romantic after 16 steps
+          const s = beatStep % 8;
+          if (s === 0 || s === 3 || s === 6) tone(82, 0.26, 'sine', 0.34, 0, 38);
+          if (s === 2 || s === 6) noiseHit(0.09, 0.11, 1400);
+          const cowbell = [554.37, 0, 554.37, 659.25, 554.37, 0, 493.88, 554.37];
+          if (cowbell[s]) tone(cowbell[s], 0.13, 'square', 0.055);
+          if (beatStep >= 16) {
+            currentMode = 'romantic';
+            showToast('♪ Romantic Wedding Underscore');
+          }
+        } else {
+          // Warm Hindi romantic underscore (bansuri-inspired gentle chords)
+          const s = beatStep % 8;
+          const chords = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0];
+          tone(chords[s], 0.95, 'sine', 0.08);
+          if (s === 0) tone(130.81, 1.8, 'triangle', 0.07);
+          if (s === 4) tone(196.0, 1.4, 'triangle', 0.06);
+        }
+        beatStep++;
+      }
+
+      function setMode(mode, announce = true) {
+        if (currentMode === mode) return;
+        currentMode = mode;
+        beatStep = 0;
+        clearInterval(stepTimer);
+        const ms = mode === 'romantic' ? 520 : mode === 'phonk' ? 215 : 235;
+        if (!muted) stepTimer = setInterval(tickGroove, ms);
+        if (announce) {
+          const labels = {
+            lada: '♪ Sindhi Lada Celebration',
+            phonk: '♪ Couple Reveal Beat Drop',
+            romantic: '♪ Romantic Wedding Underscore',
+          };
+          showToast(labels[mode]);
+        }
+      }
+
+      function toggleMute(forceUnmute = false) {
+        if (!initContext()) return;
+        muted = forceUnmute ? false : !muted;
+        btn.setAttribute('aria-pressed', String(!muted));
+        btn.setAttribute('aria-label', muted ? 'Unmute wedding music' : 'Mute wedding music');
+        btn.classList.toggle('playing', !muted);
+        icon.innerHTML = muted
+          ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>'
+          : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.48, now, 0.08);
+        clearInterval(stepTimer);
+        if (!muted) {
+          const ms = currentMode === 'romantic' ? 520 : currentMode === 'phonk' ? 215 : 235;
+          tickGroove();
+          stepTimer = setInterval(tickGroove, ms);
+          showToast(currentMode === 'lada' ? '♪ Sindhi Lada Celebration' : currentMode === 'phonk' ? '♪ Couple Reveal Beat Drop' : '♪ Romantic Wedding Underscore');
+        }
+      }
+
+      btn.addEventListener('click', () => toggleMute(false));
+
+      return {
+        unlock: () => toggleMute(true),
+        onSceneChange: (sceneIdx) => {
+          if (sceneIdx === 0) setMode('lada');
+          else if (sceneIdx === 1) setMode('phonk');
+          else setMode('romantic');
+        },
+      };
+    })();
+
+    // Scene 1 Enter Button unlocks audio + requests iOS motion permission + advances
+    document.getElementById('enter-btn').addEventListener('click', async () => {
+      audioEngine.unlock();
+      burstPetals(window.innerWidth / 2, window.innerHeight * 0.45, 34);
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try { await DeviceOrientationEvent.requestPermission(); } catch (_) {}
+      }
+      goToScene(1);
+    });
+
+    /* ----------------------------------------------------
+       4. 2D TAP-TO-SHOWER PETALS & SPARKLES CANVAS
+    ---------------------------------------------------- */
+    const petalCanvas = document.getElementById('petal-canvas');
+    const pctx = petalCanvas.getContext('2d');
+    let petals = [];
+    const petalColors = ['#D2977E', '#E3B29E', '#B86E6B', '#F0A830', '#E5C882', '#C9B8E6'];
+
+    function resizePetalCanvas() {
+      petalCanvas.width = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+      petalCanvas.height = window.innerHeight * Math.min(window.devicePixelRatio || 1, 2);
+      pctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+    }
+    resizePetalCanvas();
+    window.addEventListener('resize', resizePetalCanvas);
+
+    function burstPetals(x, y, count = 26) {
+      if (reducedMotion) return;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = 2.4 + Math.random() * 5.2;
+        petals.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.6,
+          r: 5 + Math.random() * 8,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.22,
+          color: petalColors[Math.floor(Math.random() * petalColors.length)],
+          spark: Math.random() < 0.28,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.008,
+        });
+      }
+    }
+
+    function animatePetals() {
+      pctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      petals = petals.filter((p) => p.life > 0);
+      for (const p of petals) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.11;
+        p.vx *= 0.99;
+        p.rot += p.vrot;
+        p.life -= p.decay;
+        pctx.save();
+        pctx.globalAlpha = Math.max(0, p.life);
+        pctx.translate(p.x, p.y);
+        pctx.rotate(p.rot);
+        pctx.fillStyle = p.color;
+        if (p.spark) {
+          pctx.beginPath();
+          pctx.moveTo(0, -p.r * 0.8);
+          pctx.lineTo(p.r * 0.28, 0);
+          pctx.lineTo(0, p.r * 0.8);
+          pctx.lineTo(-p.r * 0.28, 0);
+          pctx.closePath();
+          pctx.fill();
+        } else {
+          pctx.beginPath();
+          pctx.ellipse(0, 0, p.r, p.r * 0.56, 0, 0, Math.PI * 2);
+          pctx.fill();
+        }
+        pctx.restore();
+      }
+      requestAnimationFrame(animatePetals);
+    }
+    animatePetals();
+
+    // Tap anywhere on Scene 1 or Scene 2 bursts petals!
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, a, input, dialog')) return;
+      burstPetals(e.clientX, e.clientY, activeScene === 1 ? 30 : 18);
+    });
+
+    /* ----------------------------------------------------
+       5. THREE.JS 3D MINIATURE ROYAL ARCH, MANDAP & PETALS
+    ---------------------------------------------------- */
+    function initThreeStage() {
+      if (typeof THREE === 'undefined' || reducedMotion) return;
+      const canvas = document.getElementById('three-stage');
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      } catch (_) { return; }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 60);
+      camera.position.set(0, 0.2, 8);
+
+      const amb = new THREE.AmbientLight(0xfdf5e6, 0.85);
+      scene.add(amb);
+      const key = new THREE.PointLight(0xe5c882, 1.8, 20);
+      key.position.set(3, 4, 5);
+      scene.add(key);
+
+      // Ornate 3D miniature gold arch group (Scene 1 focus)
+      const archGroup = new THREE.Group();
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xc5a059,
+        metalness: 0.82,
+        roughness: 0.28,
+        emissive: 0x3b2c10,
+        emissiveIntensity: 0.22,
+      });
+
+      const archRing = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.048, 14, 72, Math.PI), goldMat);
+      archRing.position.set(0, 0.35, -1.8);
+      archGroup.add(archRing);
+
+      const leftPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 4.1, 14), goldMat);
+      leftPillar.position.set(-2.35, -1.7, -1.8);
+      const rightPillar = leftPillar.clone();
+      rightPillar.position.x = 2.35;
+      archGroup.add(leftPillar, rightPillar);
+
+      // Floating glowing diya orbs at base
+      const diyaMat = new THREE.MeshBasicMaterial({ color: 0xf4c25e });
+      for (const x of [-1.8, -0.9, 0.9, 1.8]) {
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), diyaMat);
+        orb.position.set(x, -2.65, -1.1);
+        archGroup.add(orb);
+      }
+      scene.add(archGroup);
+
+      // Floating 3D golden dust & petal sparkles
+      const pCount = 85;
+      const pGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 11;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 5 - 1;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0xdcb464, size: 0.095, transparent: true, opacity: 0.72 });
+      const dust = new THREE.Points(pGeo, pMat);
+      scene.add(dust);
+
+      let targetArchOpacity = 1;
+      let pointerX = 0, pointerY = 0;
+      window.addEventListener('pointermove', (e) => {
+        pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      window.__dkThree = {
+        setScene: (idx) => {
+          archGroup.visible = idx <= 1;
+          targetArchOpacity = idx === 0 ? 1 : idx === 1 ? 0.5 : 0.15;
+          pMat.color.setHex(idx === 3 ? 0xe5c882 : idx === 2 ? 0x9f84ce : 0xd2977e);
+        },
+      };
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      function loop() {
+        const t = clock.getElapsedTime();
+        archGroup.rotation.y += (pointerX * 0.14 - archGroup.rotation.y) * 0.05;
+        archGroup.rotation.x += (pointerY * 0.08 - archGroup.rotation.x) * 0.05;
+        archGroup.position.y = Math.sin(t * 0.9) * 0.08;
+        dust.rotation.y = t * 0.035;
+        dust.position.y = Math.sin(t * 0.5) * 0.25;
+        pMat.opacity += (Math.max(0.28, targetArchOpacity * 0.72) - pMat.opacity) * 0.04;
+        renderer.render(scene, camera);
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+    initThreeStage();
+
+    /* ----------------------------------------------------
+       6. SCENE 2: 3D GYROSCOPE + POINTER PARALLAX & PORTRAIT SWITCHER
+    ---------------------------------------------------- */
+    const pStage = document.getElementById('parallax-stage');
+    const pCard = document.getElementById('parallax-card');
+    const pxLayers = Array.from(document.querySelectorAll('.px-layer'));
+
+    function applyParallax(nx, ny) {
+      if (reducedMotion) return;
+      const clamp = (v, m) => Math.max(-m, Math.min(m, v));
+      const rx = clamp(-ny * 10, 12);
+      const ry = clamp(nx * 12, 14);
+      pCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      pxLayers.forEach((layer) => {
+        const d = Number(layer.dataset.depth || 1);
+        layer.style.transform = `translate3d(${nx * 14 * d}px, ${ny * 10 * d}px, ${d * 18}px)`;
+      });
+    }
+
+    pStage.addEventListener('pointermove', (e) => {
+      const r = pStage.getBoundingClientRect();
+      applyParallax(((e.clientX - r.left) / r.width - 0.5) * 2, ((e.clientY - r.top) / r.height - 0.5) * 2);
+    });
+    pStage.addEventListener('pointerleave', () => applyParallax(0, 0));
+
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      applyParallax(e.gamma / 28, (e.beta - 38) / 28);
+    });
+
+    document.getElementById('gyro-btn').addEventListener('click', async (ev) => {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const res = await DeviceOrientationEvent.requestPermission();
+          ev.currentTarget.textContent = res === 'granted' ? '3D Tilt Active ✓' : 'Touch Tilt Active';
+        } catch (_) {
+          ev.currentTarget.textContent = 'Touch Tilt Active';
+        }
+      } else {
+        ev.currentTarget.textContent = 'Tilt & Drag Active ✓';
+      }
+    });
+
+    // Portrait mode switcher
+    const layers = {
+      royal: document.getElementById('couple-royal-layer'),
+      real: document.getElementById('couple-real-layer'),
+      bw: document.getElementById('couple-bw-layer'),
+    };
+    document.querySelectorAll('[data-portrait]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const mode = chip.dataset.portrait;
+        document.querySelectorAll('[data-portrait]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        Object.entries(layers).forEach(([k, el]) => { el.hidden = k !== mode; });
+      });
+    });
+
+    /* ----------------------------------------------------
+       7. SCENE 3: ACCESSIBLE SCHEDULE CAROUSEL & .ICS DOWNLOAD
+    ---------------------------------------------------- */
+    const schedTrack = document.getElementById('schedule-track');
+    const schedSlides = Array.from(schedTrack.children);
+    const schedMarkers = document.getElementById('sched-markers');
+    const schedStatus = document.getElementById('sched-status');
+    let schedIdx = 0;
+
+    schedSlides.forEach((slide, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Go to ${slide.dataset.markerName}`);
+      if (i === 0) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => scrollSched(i));
+      schedMarkers.appendChild(b);
+    });
+    const markerBtns = Array.from(schedMarkers.children);
+
+    function syncSched(announce = false) {
+      const center = schedTrack.scrollLeft + schedTrack.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      schedSlides.forEach((sl, i) => {
+        const dist = Math.abs(sl.offsetLeft + sl.offsetWidth / 2 - center);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      });
+      if (best !== schedIdx || !announce) {
+        schedIdx = best;
+        markerBtns.forEach((m, i) => i === best ? m.setAttribute('aria-current', 'true') : m.removeAttribute('aria-current'));
+        if (announce) schedStatus.textContent = `Slide ${best + 1} of ${schedSlides.length}: ${schedSlides[best].dataset.markerName}`;
+      }
+    }
+
+    function scrollSched(i) {
+      const target = schedSlides[i];
+      if (!target) return;
+      schedTrack.scrollTo({
+        left: target.offsetLeft - (schedTrack.clientWidth - target.offsetWidth) / 2,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+
+    document.getElementById('sched-prev').addEventListener('click', () => scrollSched((schedIdx - 1 + schedSlides.length) % schedSlides.length));
+    document.getElementById('sched-next').addEventListener('click', () => scrollSched((schedIdx + 1) % schedSlides.length));
+
+    if ('onscrollend' in window) {
+      schedTrack.addEventListener('scrollend', () => syncSched(true));
+    } else {
+      let t;
+      schedTrack.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => syncSched(true), 120); }, { passive: true });
+    }
+
+    // Download .ics calendar file for 10 January 2027
+    document.getElementById('ics-btn').addEventListener('click', () => {
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//DeepakKiKhushi//WeddingStory//EN',
+        'BEGIN:VEVENT',
+        'UID:deepak-khushi-20270110@wedding-story',
+        'DTSTAMP:20261230T120000Z',
+        'DTSTART:20270110T063000Z',
+        'DTEND:20270110T173000Z',
+        'SUMMARY:Deepak Weds Khushi (#DeepakKiKhushi)',
+        'DESCRIPTION:Haldi 12:00 PM | Mehndi 12:00 PM (Theme: Lavender/Light Purple) | Baraat 6:00 PM | Dinner 8:00 PM',
+        'LOCATION:Manglam Palace & Guest House, ISKCON Road, Muhana Mandi Road, Mansarovar, Jaipur 302020 (RQG3+W7F)',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Deepak_Weds_Khushi_10Jan2027.ics';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    });
+
+    /* ----------------------------------------------------
+       8. SCENE 4: CUSTOM ROYAL DARK-GOLD LEAFLET MAP
+    ---------------------------------------------------- */
+    function initRoyalMap() {
+      if (mapInitialized || typeof L === 'undefined') return;
+      mapInitialized = true;
+      const { lat, lng, name, plus_code } = CONFIG.venue;
+      const map = L.map('wedding-map', {
+        center: [lat, lng],
+        zoom: 15,
+        zoomControl: false,
+        scrollWheelZoom: false,
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19,
+      }).addTo(map);
+
+      const pinIcon = L.divIcon({
+        className: 'custom-lotus-pin',
+        html: '<div class="lotus-pin"><div class="pulse"></div><div class="core"><span>♥</span></div></div>',
+        iconSize: [44, 44],
+        iconAnchor: [22, 34],
+      });
+
+      L.marker([lat, lng], { icon: pinIcon })
+        .addTo(map)
+        .bindPopup(`<strong style="color:#374225;">${name}</strong><br/><span style="font-size:11px;">${plus_code} • ISKCON Rd, Mansarovar</span>`)
+        .openPopup();
+
+      // Subtle Hyatt Regency landmark reference circle
+      L.circle([lat, lng], {
+        radius: 140,
+        color: '#C5A059',
+        weight: 1.5,
+        fillColor: '#E5C882',
+        fillOpacity: 0.14,
+      }).addTo(map);
+
+      setTimeout(() => map.invalidateSize(), 260);
+    }
+
+    /* ----------------------------------------------------
+       9. SCENE 5: VIRTUAL COUPLE SELFIE BOOTH
+    ---------------------------------------------------- */
+    const video = document.getElementById('booth-video');
+    const fallbackImg = document.getElementById('booth-fallback-img');
+    const boothStatus = document.getElementById('booth-status');
+    const boothStatusText = document.getElementById('booth-status-text');
+    const boothCoupleImg = document.getElementById('booth-couple-img');
+    const camStartBtn = document.getElementById('cam-start-btn');
+    const camFlipBtn = document.getElementById('cam-flip-btn');
+    const snapBtn = document.getElementById('snap-btn');
+    const flashEl = document.getElementById('flash');
+
+    let stream = null;
+    let facing = 'user';
+    let cutoutToggle = 0;
+    const cutoutOptions = [
+      'assets/cutouts/dk_royal_cutout.png',
+      'assets/cutouts/couple_standing_cutout.png',
+    ];
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        boothStatusText.textContent = 'Camera unavailable on this device. Tap Upload Photo to create your keepsake!';
+        return;
+      }
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing, width: { ideal: 1080 }, height: { ideal: 1440 } },
+          audio: false,
+        });
+        video.srcObject = stream;
+        video.classList.toggle('mirror', facing === 'user');
+        fallbackImg.hidden = true;
+        video.hidden = false;
+        boothStatus.classList.add('hidden');
+        camStartBtn.hidden = true;
+        camFlipBtn.hidden = false;
+        snapBtn.hidden = false;
+      } catch (_) {
+        boothStatusText.textContent = 'Camera access declined. Use Upload Photo to pose with Deepak & Khushi!';
+      }
+    }
+
+    camStartBtn.addEventListener('click', startCamera);
+    camFlipBtn.addEventListener('click', () => {
+      facing = facing === 'user' ? 'environment' : 'user';
+      startCamera();
+    });
+
+    document.getElementById('booth-swap-cutout').addEventListener('click', () => {
+      cutoutToggle = (cutoutToggle + 1) % cutoutOptions.length;
+      boothCoupleImg.src = cutoutOptions[cutoutToggle];
+    });
+
+    document.getElementById('booth-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      fallbackImg.src = url;
+      fallbackImg.hidden = false;
+      video.hidden = true;
+      boothStatus.classList.add('hidden');
+      snapBtn.hidden = false;
+    });
+
+    snapBtn.addEventListener('click', () => {
+      const W = 1080, H = 1440;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const c = canvas.getContext('2d');
+
+      // Background photo or live camera frame (cover fit)
+      const media = (!video.hidden && video.readyState >= 2) ? video : (!fallbackImg.hidden ? fallbackImg : null);
+      if (media) {
+        const mw = media.videoWidth || media.naturalWidth || W;
+        const mh = media.videoHeight || media.naturalHeight || H;
+        const scale = Math.max(W / mw, H / mh);
+        const dw = mw * scale, dh = mh * scale;
+        c.save();
+        if (media === video && facing === 'user') {
+          c.translate(W, 0);
+          c.scale(-1, 1);
+        }
+        c.drawImage(media, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        c.restore();
+      } else {
+        const grd = c.createLinearGradient(0, 0, W, H);
+        grd.addColorStop(0, '#374225');
+        grd.addColorStop(1, '#1F2617');
+        c.fillStyle = grd;
+        c.fillRect(0, 0, W, H);
+      }
+
+      // Draw Deepak & Khushi transparent cutout overlay
+      if (boothCoupleImg.complete && boothCoupleImg.naturalWidth > 0) {
+        const targetH = H * 0.65;
+        const targetW = targetH * (boothCoupleImg.naturalWidth / boothCoupleImg.naturalHeight);
+        c.drawImage(boothCoupleImg, W - targetW + 30, H - targetH, targetW, targetH);
+      }
+
+      // Ornate gold border & watermark
+      c.strokeStyle = '#C5A059';
+      c.lineWidth = 22;
+      c.strokeRect(22, 22, W - 44, H - 44);
+      c.strokeStyle = '#FDFBF7';
+      c.lineWidth = 4;
+      c.strokeRect(42, 42, W - 84, H - 84);
+
+      c.fillStyle = 'rgba(36,44,24,0.78)';
+      c.fillRect(62, 62, 420, 68);
+      c.fillStyle = '#E5C882';
+      c.font = '700 32px Georgia, serif';
+      c.fillText('#DeepakKiKhushi', 90, 108);
+
+      c.fillStyle = '#FFFFFF';
+      c.shadowColor = 'rgba(0,0,0,0.65)';
+      c.shadowBlur = 12;
+      c.font = '700 66px Georgia, serif';
+      c.fillText('Deepak & Khushi', 64, H - 110);
+      c.font = '600 30px sans-serif';
+      c.fillStyle = '#E5C882';
+      c.fillText('10.01.2027 • JAIPUR', 68, H - 68);
+
+      flashEl.classList.add('flash');
+      setTimeout(() => flashEl.classList.remove('flash'), 220);
+      burstPetals(window.innerWidth / 2, window.innerHeight / 2, 42);
+
+      const link = document.createElement('a');
+      link.download = 'Selfie_DeepakKiKhushi_2027.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    /* ----------------------------------------------------
+       10. FAMILY & QR DIALOGS
+    ---------------------------------------------------- */
+    const famDlg = document.getElementById('family-dialog');
+    document.getElementById('family-open-btn').addEventListener('click', () => famDlg.showModal());
+    document.getElementById('family-close-btn').addEventListener('click', () => famDlg.close());
+    famDlg.addEventListener('click', (e) => { if (e.target === famDlg) famDlg.close(); });
+
+    const qrDlg = document.getElementById('qr-dialog');
+    document.getElementById('qr-open-btn').addEventListener('click', () => qrDlg.showModal());
+    document.getElementById('qr-close-btn').addEventListener('click', () => qrDlg.close());
+    qrDlg.addEventListener('click', (e) => { if (e.target === qrDlg) qrDlg.close(); });
+  </script>
+</body>
+</html>

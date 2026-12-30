@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.log
+node_modules/
+input_media/raw_*
+tmp/

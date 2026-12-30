@@ -1,0 +1,162 @@
+{
+  "data_status": "VERIFIED_FROM_UPLOADED_CARD_PDF",
+  "source_pdf": "Deepak_WEDS_Khushi_Wedding_Invitation_compressed-a8z5wc.pdf",
+  "couple": {
+    "groom_first": "Deepak",
+    "groom_full": "Deepak Motwani",
+    "groom_grandson_of": "Smt. Devi Bai (W/o Late Shri Ramchandra Motwani)",
+    "groom_son_of": "Shobhraj Motwani & Smt. Asha Motwani",
+    "bride_first": "Khushi",
+    "bride_full": "Khushi Daswani",
+    "bride_daughter_of": "Jyoti Gulab Daswani (W/o Late Dilip Gulab Daswani), Jaipur",
+    "monogram": "D & K",
+    "monogram_short": "D&K"
+  },
+  "hashtags": {
+    "primary": "#DeepakKiKhushi",
+    "secondary": "#DKForever2027",
+    "rejected_legacy": "#Milan2027"
+  },
+  "event_date": {
+    "iso": "2027-01-10",
+    "display": "10 January 2027",
+    "day": "Sunday",
+    "muhurat_target_ist": "2027-01-10T12:00:00+05:30"
+  },
+  "quotes": {
+    "page1_exact": "This is the day the Lord has made; let us rejoice and be glad in it.",
+    "page1_sub": "With the Blessings of God and Our Elders",
+    "sindhi_invocation": "Jiye Jhulelal",
+    "sindhi_welcome": "Dil se Swagat",
+    "sindhi_bond": "Saat Janmon Ka Bandhan"
+  },
+  "dress_theme": {
+    "applies_to": "Haldi & Mehndi",
+    "label": "Lavender or Light Purple 💜",
+    "swatches": ["#C9B8E6", "#A992D4", "#E6DCF5", "#7B63A8"]
+  },
+  "palette": {
+    "parchment_bg": "#F8EADE",
+    "parchment_warm": "#F3E0CF",
+    "sand_tint": "#E8CFB7",
+    "sage_wave": "#9DA68A",
+    "sage_soft": "#B8AC8B",
+    "forest_deep": "#374225",
+    "olive_dark": "#4A4425",
+    "gold_foil": "#C5A059",
+    "gold_bright": "#E3C57E",
+    "blush_peony": "#D2977E",
+    "rose_accent": "#B86E6B",
+    "lavender_theme": "#9F84CE",
+    "map_night_bg": "#1F2617"
+  },
+  "programs": [
+    {
+      "id": "haldi",
+      "title": "Haldi",
+      "hindi": "हल्दी रस्म",
+      "time": "12:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "haldi",
+      "theme_note": "Dress Code: Lavender or Light Purple",
+      "description": "Sunlit blessings, turmeric glow & joyful Sindhi ladas as families come together."
+    },
+    {
+      "id": "mehndi",
+      "title": "Mehndi",
+      "hindi": "मेहंदी उत्सव",
+      "time": "12:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "mehndi",
+      "theme_note": "Dress Code: Lavender or Light Purple",
+      "description": "Intricate henna motifs, lavender floral charm & celebratory afternoon music."
+    },
+    {
+      "id": "baraat",
+      "title": "Baraat",
+      "hindi": "बारात स्वागत",
+      "time": "6:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "baraat",
+      "theme_note": "Royal Traditional / Evening Festive",
+      "description": "Grand dhol beats, royal Swagat ceremony & joyful arrival of Deepak Motwani."
+    },
+    {
+      "id": "dinner",
+      "title": "Dinner",
+      "hindi": "शुभ प्रीतिभोज",
+      "time": "8:00 PM",
+      "date": "10 January 2027 | Sunday",
+      "icon": "dinner",
+      "theme_note": "Dil se Swagat — Vegetarian Royal Feast",
+      "description": "Warm Jaipur hospitality, celebratory feast & blessings under palace lights."
+    }
+  ],
+  "venue": {
+    "name": "Manglam Palace & Guest House",
+    "hindi": "मंगलम पैलेस एंड गेस्ट हाउस",
+    "landmark": "Near Kotak Mahindra / ICICI Bank & Hyatt Regency",
+    "address": "ISKCON Road, Opp. Vijay Path, Muhana Mandi Road, Mansarovar, Jaipur, Rajasthan - 302020",
+    "plus_code": "RQG3+W7F, Jaipur",
+    "lat": 26.827313,
+    "lng": 75.753172,
+    "maps_directions_url": "https://www.google.com/maps/dir/?api=1&destination=26.827313,75.753172&travelmode=driving",
+    "maps_search_url": "https://www.google.com/maps/search/?api=1&query=26.827313,75.753172",
+    "contacts": [
+      { "name": "Mukesh Todawat", "phone": "9610422787" },
+      { "name": "Krishan Todawat", "phone": "9587264008" }
+    ]
+  },
+  "family": {
+    "special_invitation": [
+      "Sushila Pamnani",
+      "Ishwari – Mahesh",
+      "Jana – Shyam",
+      "Murli – Mona",
+      "Deepa – Sumit"
+    ],
+    "welcome_by": [
+      "Vijay (Vicky)",
+      "Khushi – Prem",
+      "Riya – Ansh"
+    ],
+    "nanihal": [
+      "Bhagwan – Savitri",
+      "Deendayal",
+      "Deva – Nandini",
+      "Sonu – Neetu",
+      "Mohini",
+      "Babli – Farasram",
+      "Ajju"
+    ],
+    "best_wishes_from": "Shankar (Babu), Devanand, Murli, Lucky, Vijay, Prem — All Motwani Family",
+    "compliments_from": {
+      "name": "Shobhraj Motwani",
+      "address": "115/66, Agarwal Farm, Thadi Market, Mansarovar, Jaipur",
+      "phones": ["8003505480", "9664321978"]
+    }
+  },
+  "assets": {
+    "card_bg": "assets/images/dk_card_arch_bg.jpg",
+    "royal_portrait": "assets/images/dk_royal_portrait.jpg",
+    "royal_cutout": "assets/cutouts/dk_royal_cutout.png",
+    "standing_cutout": "assets/cutouts/couple_standing_cutout.png",
+    "closeup_cutout": "assets/cutouts/couple_closeup_cutout.png",
+    "venue_preview": "assets/images/manglam_palace_preview.jpg",
+    "bw_moments": [
+      "assets/images/unpacked/bw_bottom_left.jpg",
+      "assets/images/unpacked/bw_bottom_mid.jpg",
+      "assets/images/unpacked/bw_bottom_right.jpg"
+    ],
+    "cake_moment": "assets/images/unpacked/cake_couple_smile.jpg"
+  },
+  "audio_slots": {
+    "intro_lada": "assets/audio/01_sindhi_lada.mp3",
+    "phonk_drop": "assets/audio/02_phonk_drop.mp3",
+    "romantic_underscore": "assets/audio/03_romantic_wedding.mp3"
+  },
+  "deploy": {
+    "live_url": "https://j55884486-hash.github.io/wedding-story/",
+    "repo_url": "https://github.com/j55884486-hash/wedding-story"
+  }
+}
